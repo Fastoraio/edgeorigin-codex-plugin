@@ -1,0 +1,29 @@
+{
+  "name": "edgeorigin",
+  "version": "1.0.0",
+  "description": "Manage an authorized EdgeOrigin website with scoped access.",
+  "author": {
+    "name": "EdgeOrigin"
+  },
+  "skills": "./skills/",
+  "mcpServers": {
+    "edgeorigin": {
+      "type": "http",
+      "url": "https://edgeorigin.app/mcp/agents"
+    }
+  },
+  "interface": {
+    "displayName": "EdgeOrigin",
+    "shortDescription": "Manage your EdgeOrigin site",
+    "developerName": "EdgeOrigin",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Review my site and suggest content improvements."
+    ],
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "websiteURL": "https://edgeorigin.app/docs/api-overview",
+    "privacyPolicyURL": "https://edgeorigin.app/privacy",
+    "termsOfServiceURL": "https://edgeorigin.app/terms"
+  }
+}
