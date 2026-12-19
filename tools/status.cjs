@@ -3,6 +3,13 @@
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
 
+const SCOPE_LABELS = {
+  read: 'Read only',
+  draft: 'Read and create private drafts',
+  publish: 'Read, edit and publish content, pages, media and SEO',
+  full_site_control: 'Full site control',
+};
+
 function summarize(result) {
   const text = result?.content?.find(item => item.type === 'text')?.text;
   if (result?.isError || !text) throw Error('Site check failed.');
@@ -13,9 +20,9 @@ function summarize(result) {
   const output = ['Connected website: ' + url.hostname];
   const info = context.connection;
   if (info && typeof info.reference === 'string' && /^[0-9a-f]{16}$/.test(info.reference) &&
-      ['read', 'draft'].includes(info.scope) && Array.isArray(info.availableTools)) {
-    const draft = info.scope === 'draft' && info.availableTools.includes('post_create_draft');
-    output.push('Access: ' + (draft ? 'Read and create private drafts' : 'Read only'));
+      Object.prototype.hasOwnProperty.call(SCOPE_LABELS, info.scope) && Array.isArray(info.availableTools)) {
+    const label = SCOPE_LABELS[info.scope];
+    output.push('Access: ' + label + ' (' + info.availableTools.length + ' tools)');
     output.push('Manage: https://edgeorigin.app/oauth/agents/connections?ref=' + info.reference);
   } else {
     output.push('Read succeeded. Check additional permissions in Agent Connections.');
@@ -66,7 +73,7 @@ function checkSite() {
         else fail();
       } catch { fail(); }
     });
-    send(1, 'initialize', { clientInfo: {name: 'edgeorigin_status', version: '1.0.0'} });
+    send(1, 'initialize', { clientInfo: { name: 'edgeorigin_status', version: '1.3.0' } });
   });
 }
 module.exports = { checkSite, summarize };

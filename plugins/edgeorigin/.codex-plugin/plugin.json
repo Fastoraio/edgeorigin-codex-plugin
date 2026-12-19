@@ -1,30 +1,25 @@
 {
   "name": "edgeorigin",
-  "version": "1.2.0",
-  "description": "Check the connected EdgeOrigin website, review content and create private drafts with permission.",
+  "version": "1.3.0",
+  "description": "Connect an EdgeOrigin website to review, edit and publish content, manage SEO, media, themes and plugins, and switch sites with OAuth consent.",
   "author": {
     "name": "Muhammad Zubair"
   },
   "skills": "./skills/",
-  "mcpServers": {
-    "edgeorigin": {
-      "type": "http",
-      "url": "https://edgeorigin.app/mcp/agents"
-    }
-  },
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "EdgeOrigin",
-    "shortDescription": "Review your site and draft",
+    "shortDescription": "Manage & update your site",
     "category": "Productivity",
     "defaultPrompt": [
-      "Which EdgeOrigin site am I connected to and what can I do? Make no changes."
+      "Which EdgeOrigin site am I connected to and what access do I have? Make no changes."
     ],
     "logo": "./assets/icon.png",
     "composerIcon": "./assets/icon.png",
     "websiteURL": "https://edgeorigin.app/features#mcp-engine",
     "supportURL": "https://edgeorigin.app/contact",
     "termsOfServiceURL": "https://edgeorigin.app/terms",
-    "longDescription": "Connect one EdgeOrigin website at a time. Check the domain and your access before reviewing pages, posts and media. Ask for SEO suggestions or save a new private draft with draft access. Read access can include unpublished content. This plugin cannot publish or delete content. Use Agent Connections on EdgeOrigin to review access and confirm a website change. After a switch, refresh the connection or sign in again and check the new domain before continuing. The plugin is free for EdgeOrigin users. A custom domain requires a paid website plan.",
+    "longDescription": "Connect one EdgeOrigin website at a time using OAuth 2.0 (PKCE) with least-privilege scopes: Read, Draft, Edit & Publish Content, or Full Site Control. Check your connected domain and permissions before reviewing or updating posts, pages, media, SEO metadata, categories, tags, menus, themes, plugins, or site settings. Switch websites safely through Agent Connections on edgeorigin.app with explicit browser approval, then verify the new domain before continuing. Live edits, publishing, deletions, and configuration changes always require your confirmation. The plugin is free for EdgeOrigin users; custom-domain website plans are managed separately on edgeorigin.app.",
     "developerName": "Muhammad Zubair",
     "privacyPolicyURL": "https://edgeorigin.app/privacy"
   }

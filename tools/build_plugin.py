@@ -1,4 +1,4 @@
-"""Build a single-plugin EdgeOrigin ZIP for OpenAI directory review.
+"""Build EdgeOrigin ZIP archives for OpenAI Directory submission and local Codex testing.
 
 Usage: python3 tools/build_plugin.py --out-dir dist
 This checks the local package only. It never connects an account or submits a release.
@@ -11,10 +11,26 @@ from pathlib import Path
 import re
 import zipfile
 
-SOURCE = Path(__file__).resolve().parents[1] / "plugins" / "edgeorigin"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "plugins" / "edgeorigin"
 SKILL = "skills/manage-edgeorigin/SKILL.md"
 ICON = "assets/icon.png"
 FILES = ("plugin.json", "mcp.json", ICON, SKILL)
+LOCAL_FILES = (
+    ".agents/plugins/marketplace.json",
+    "plugins/edgeorigin/plugin.json",
+    "plugins/edgeorigin/.codex-plugin/plugin.json",
+    "plugins/edgeorigin/mcp.json",
+    "plugins/edgeorigin/.mcp.json",
+    "plugins/edgeorigin/assets/icon.png",
+    "plugins/edgeorigin/skills/manage-edgeorigin/SKILL.md",
+    "plugins/edgeorigin/README.md",
+    "EdgeOrigin.cmd",
+    "README.md",
+    "CHANGELOG.md",
+    "tools/connection.cjs",
+    "tools/status.cjs",
+)
 SITE = "https://edgeorigin.app"
 MCP = SITE + "/mcp/agents"
 OAUTH = SITE + "/oauth/agents/"
@@ -36,11 +52,11 @@ def parse(data):
     return json.loads(data.decode("utf-8"), object_pairs_hook=unique_keys)
 
 
-def read_file(name):
-    path = SOURCE / name
+def read_file(name, base=SOURCE):
+    path = base / name
     require(path.resolve() == path, f"Refusing symlink in {name}")
     raw = path.read_bytes()
-    return raw if name == ICON else raw.replace(b"\r\n", b"\n")
+    return raw if name.endswith(".png") else raw.replace(b"\r\n", b"\n")
 
 
 def hosted_mcp(raw):
@@ -58,7 +74,7 @@ def hosted_mcp(raw):
         "client": {"mode": "dcr"},
         "registrationUrl": OAUTH + "register",
         "baseScopes": ["read"],
-        "defaultScopes": ["read", "draft"],
+        "defaultScopes": ["read", "draft", "publish", "full_site_control"],
     }}}
     return (json.dumps(mcp, indent=2) + "\n").encode("utf-8")
 
@@ -99,7 +115,8 @@ def validate(files):
     cli = parse(read_file(".codex-plugin/plugin.json"))
     require(all(cli[k] == manifest[k] for k in ("name", "version", "author", "description")),
             "CLI and portable metadata disagree")
-    require(cli["mcpServers"] == parse(read_file(".mcp.json"))["mcpServers"] ==
+    require(cli["mcpServers"] == "./.mcp.json", "CLI manifest must reference ./.mcp.json")
+    require(parse(read_file(".mcp.json"))["mcpServers"] ==
             {"edgeorigin": {"type": "http", "url": MCP}}, "CLI endpoint mismatch")
 
     skill = files[SKILL].decode("utf-8")
@@ -118,28 +135,37 @@ def validate(files):
     return version
 
 
-def build(destination):
-    require(SOURCE not in (destination, *destination.parents), "Build outside the plugin source")
-    files = {name: read_file(name) for name in FILES}
-    files["mcp.json"] = hosted_mcp(files["mcp.json"])
-    version = validate(files)
-    # Fixed order, timestamps, modes and no compression for identical bytes across zlib versions.
+def write_zip(destination, filename, entries):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as archive:
-        for name, content in files.items():
+        for name, content in entries.items():
             info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, content)
     with zipfile.ZipFile(buf) as archive:
-        require(archive.namelist() == list(FILES) and archive.testzip() is None, "Invalid archive")
-        require(all(archive.read(name) == data for name, data in files.items()), "ZIP mismatch")
+        require(archive.namelist() == list(entries.keys()) and archive.testzip() is None, "Invalid archive")
+        require(all(archive.read(name) == data for name, data in entries.items()), "ZIP mismatch")
     destination.mkdir(parents=True, exist_ok=True)
-    path = destination / f"EdgeOrigin-{version}-Directory.zip"
+    path = destination / filename
     require(not path.is_symlink(), "Refusing output symlink")
     data = buf.getvalue()
     path.write_bytes(data)
     print(hashlib.sha256(data).hexdigest(), path)
+
+
+def build(destination):
+    require(SOURCE not in (destination, *destination.parents), "Build outside the plugin source")
+    files = {name: read_file(name) for name in FILES}
+    files["mcp.json"] = hosted_mcp(files["mcp.json"])
+    version = validate(files)
+    write_zip(destination, f"EdgeOrigin-{version}-Directory.zip", files)
+
+    local_entries = {}
+    for rel in LOCAL_FILES:
+        if (ROOT / rel).exists():
+            local_entries[rel] = read_file(rel, base=ROOT)
+    write_zip(destination, f"EdgeOrigin-{version}-Local-Codex.zip", local_entries)
 
 
 if __name__ == "__main__":

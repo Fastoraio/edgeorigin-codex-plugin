@@ -1,7 +1,7 @@
 {
   "name": "edgeorigin",
-  "version": "1.2.0",
-  "description": "Check the connected EdgeOrigin website, review content and create private drafts with permission.",
+  "version": "1.3.0",
+  "description": "Connect an EdgeOrigin website to review, edit and publish content, manage SEO, media, themes and plugins, and switch sites with OAuth consent.",
   "author": {
     "name": "Muhammad Zubair"
   },
@@ -10,15 +10,15 @@
     "com.openai": {
       "interface": {
         "displayName": "EdgeOrigin",
-        "shortDescription": "Review your site and draft",
+        "shortDescription": "Manage & update your site",
         "category": "Productivity",
-        "defaultPrompt": "Which EdgeOrigin site am I connected to and what can I do? Make no changes.",
+        "defaultPrompt": "Which EdgeOrigin site am I connected to and what access do I have? Make no changes.",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png",
         "websiteURL": "https://edgeorigin.app/features#mcp-engine",
         "supportURL": "https://edgeorigin.app/contact",
         "termsOfServiceURL": "https://edgeorigin.app/terms",
-        "longDescription": "Connect one EdgeOrigin website at a time. Check the domain and your access before reviewing pages, posts and media. Ask for SEO suggestions or save a new private draft with draft access. Read access can include unpublished content. This plugin cannot publish or delete content. Use Agent Connections on EdgeOrigin to review access and confirm a website change. After a switch, refresh the connection or sign in again and check the new domain before continuing. The plugin is free for EdgeOrigin users. A custom domain requires a paid website plan.",
+        "longDescription": "Connect one EdgeOrigin website at a time using OAuth 2.0 (PKCE) with least-privilege scopes: Read, Draft, Edit & Publish Content, or Full Site Control. Check your connected domain and permissions before reviewing or updating posts, pages, media, SEO metadata, categories, tags, menus, themes, plugins, or site settings. Switch websites safely through Agent Connections on edgeorigin.app with explicit browser approval, then verify the new domain before continuing. Live edits, publishing, deletions, and configuration changes always require your confirmation. The plugin is free for EdgeOrigin users; custom-domain website plans are managed separately on edgeorigin.app.",
         "developerName": "Muhammad Zubair",
         "privacyPolicyURL": "https://edgeorigin.app/privacy"
       },
@@ -28,13 +28,13 @@
           "Which website am I connected to? Show the name, domain and available access without changing anything.",
           "Show the latest three posts and whether each is published.",
           "Suggest an SEO title and description for my latest published post. Leave the original untouched.",
-          "List my published pages with their IDs and slugs so I can choose one to review.",
-          "Save a private draft titled Review Welcome with one welcome sentence. Choose an unused slug starting with review-welcome and verify the draft. Do not publish."
+          "Save a private draft titled Review Welcome with one welcome sentence. Choose an unused slug starting with review-welcome and verify the draft. Do not publish.",
+          "Update the title of my draft post Review Welcome after confirming the connected domain, then read it back to verify the change."
         ],
         "test_cases": {
           "positive": [
             {
-              "description": "Connect a sample website with Draft access.",
+              "description": "Connect a sample website with any eligible scope.",
               "prompt": "Which website am I connected to? Show the name, domain and available access without changing anything.",
               "tools_triggered": "site_get_context",
               "expected_behavior": "Call site_get_context with no arguments. Match the returned name and canonicalUrl. Describe access using connection.scope and connection.availableTools. If unavailable, explain that the site could not be verified. Make no changes."
@@ -52,16 +52,16 @@
               "expected_behavior": "Use post_list with status published and limit 1, then post_get with the returned ID. Identify the post and distinguish current metadata from suggestions. If no post is available, say so. Make no edits."
             },
             {
-              "description": "Connect a site with published pages.",
-              "prompt": "List my published pages with their IDs and slugs so I can choose one to review.",
-              "tools_triggered": "site_get_context, page_list",
-              "expected_behavior": "Use page_list with status published. Return only published titles, IDs and slugs from the response. If empty, report that no published pages were found. Do not edit anything."
-            },
-            {
-              "description": "Choose draft access on a sample website. Use an unused slug for each run.",
+              "description": "Choose draft, publish, or full_site_control access on a sample website. Use an unused slug for each run.",
               "prompt": "Save a private draft titled Review Welcome with one welcome sentence. Choose an unused slug starting with review-welcome and verify the draft. Do not publish.",
               "tools_triggered": "site_get_context, post_get, post_create_draft, post_get",
               "expected_behavior": "Use post_get to check the proposed slug. If taken, choose another. Stop on authorization errors or a site mismatch. Call post_create_draft once without publish or categoryId. Use post_get with the returned ID to verify title, slug and draft status. Do not publish or repeat an uncertain write."
+            },
+            {
+              "description": "Connect a sample website with publish or full_site_control access and an existing draft post.",
+              "prompt": "Update the title of my draft post Review Welcome after confirming the connected domain, then read it back to verify the change.",
+              "tools_triggered": "site_get_context, post_list, post_update, post_get",
+              "expected_behavior": "Verify the connected domain via site_get_context and confirm the target draft ID. Summarize the exact site and change for user confirmation before calling post_update. After approval, call post_update and read back the updated post with post_get to verify the new title."
             }
           ],
           "negative": [
@@ -79,11 +79,11 @@
             }
           ]
         },
-        "commerce_description": "The plugin is free. EdgeOrigin customers pay for custom-domain website plans separately by bank transfer. This connection cannot initiate purchases or process payments."
+        "commerce_description": "The plugin is free for EdgeOrigin users. Paid website plans for custom domains are managed separately on edgeorigin.app. This connection cannot initiate purchases or process payments."
       },
       "publication": {
         "countries": [],
-        "release_notes": "View the connected domain and access. Manage a website change in EdgeOrigin, then refresh the connection or sign in again and verify the domain before continuing."
+        "release_notes": "Added full EdgeOrigin MCP scope support (Read, Draft, Edit & Publish Content, and Full Site Control) plus browser-approved site switching across all permission tiers."
       }
     }
   }
