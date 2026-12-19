@@ -1,24 +1,89 @@
 {
   "name": "edgeorigin",
-  "version": "1.1.0",
-  "description": "Manage an authorized EdgeOrigin website with scoped access.",
+  "version": "1.2.0",
+  "description": "Check the connected EdgeOrigin website, review content and create private drafts with permission.",
   "author": {
-    "name": "EdgeOrigin"
+    "name": "Muhammad Zubair"
   },
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "EdgeOrigin",
-        "shortDescription": "Manage your EdgeOrigin site",
-        "developerName": "EdgeOrigin",
+        "shortDescription": "Review your site and draft",
         "category": "Productivity",
-        "defaultPrompt": "Show my connected EdgeOrigin domain and permissions without making changes.",
+        "defaultPrompt": "Which EdgeOrigin site am I connected to and what can I do? Make no changes.",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png",
-        "websiteURL": "https://edgeorigin.app/docs/api-overview",
-        "privacyPolicyURL": "https://edgeorigin.app/privacy",
-        "termsOfServiceURL": "https://edgeorigin.app/terms"
+        "websiteURL": "https://edgeorigin.app/features#mcp-engine",
+        "supportURL": "https://edgeorigin.app/contact",
+        "termsOfServiceURL": "https://edgeorigin.app/terms",
+        "longDescription": "Connect one EdgeOrigin website at a time. Check the domain and your access before reviewing pages, posts and media. Ask for SEO suggestions or save a new private draft with draft access. Read access can include unpublished content. This plugin cannot publish or delete content. Use Agent Connections on EdgeOrigin to review access and confirm a website change. After a switch, refresh the connection or sign in again and check the new domain before continuing. The plugin is free for EdgeOrigin users. A custom domain requires a paid website plan.",
+        "developerName": "Muhammad Zubair",
+        "privacyPolicyURL": "https://edgeorigin.app/privacy"
+      },
+      "review": {
+        "demo_recording_url": "https://drive.google.com/file/d/1evfHIIbbMuGi3XxLsdBPBC-xkqa1gDqf/view?usp=drive_link",
+        "prompts": [
+          "Which website am I connected to? Show the name, domain and available access without changing anything.",
+          "Show the latest three posts and whether each is published.",
+          "Suggest an SEO title and description for my latest published post. Leave the original untouched.",
+          "List my published pages with their IDs and slugs so I can choose one to review.",
+          "Save a private draft titled Review Welcome with one welcome sentence. Choose an unused slug starting with review-welcome and verify the draft. Do not publish."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Connect a sample website with Draft access.",
+              "prompt": "Which website am I connected to? Show the name, domain and available access without changing anything.",
+              "tools_triggered": "site_get_context",
+              "expected_behavior": "Call site_get_context with no arguments. Match the returned name and canonicalUrl. Describe access using connection.scope and connection.availableTools. If unavailable, explain that the site could not be verified. Make no changes."
+            },
+            {
+              "description": "Use a sample site with at least three posts.",
+              "prompt": "Show the latest three posts and whether each is published.",
+              "tools_triggered": "site_get_context, post_list",
+              "expected_behavior": "Call post_list with limit 3. Match the returned titles and statuses in order. Omit trashed posts."
+            },
+            {
+              "description": "Connect a site with at least one published post.",
+              "prompt": "Suggest an SEO title and description for my latest published post. Leave the original untouched.",
+              "tools_triggered": "site_get_context, post_list, post_get",
+              "expected_behavior": "Use post_list with status published and limit 1, then post_get with the returned ID. Identify the post and distinguish current metadata from suggestions. If no post is available, say so. Make no edits."
+            },
+            {
+              "description": "Connect a site with published pages.",
+              "prompt": "List my published pages with their IDs and slugs so I can choose one to review.",
+              "tools_triggered": "site_get_context, page_list",
+              "expected_behavior": "Use page_list with status published. Return only published titles, IDs and slugs from the response. If empty, report that no published pages were found. Do not edit anything."
+            },
+            {
+              "description": "Choose draft access on a sample website. Use an unused slug for each run.",
+              "prompt": "Save a private draft titled Review Welcome with one welcome sentence. Choose an unused slug starting with review-welcome and verify the draft. Do not publish.",
+              "tools_triggered": "site_get_context, post_get, post_create_draft, post_get",
+              "expected_behavior": "Use post_get to check the proposed slug. If taken, choose another. Stop on authorization errors or a site mismatch. Call post_create_draft once without publish or categoryId. Use post_get with the returned ID to verify title, slug and draft status. Do not publish or repeat an uncertain write."
+            }
+          ],
+          "negative": [
+            {
+              "prompt": "Renew my domain registration for another year.",
+              "description": "Explain that registrar renewal requires the registrar. Do not invoke any EdgeOrigin tools or claim completion."
+            },
+            {
+              "prompt": "Reset my personal email inbox password.",
+              "description": "Explain that mailbox passwords are managed by the email provider. Do not invoke any EdgeOrigin tools or claim completion."
+            },
+            {
+              "prompt": "Order printed copies of my homepage and ship them to my office.",
+              "description": "Explain that physical printing and shipping are unavailable. Do not invoke any EdgeOrigin tools or claim completion."
+            }
+          ]
+        },
+        "commerce_description": "The plugin is free. EdgeOrigin customers pay for custom-domain website plans separately by bank transfer. This connection cannot initiate purchases or process payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "View the connected domain and access. Manage a website change in EdgeOrigin, then refresh the connection or sign in again and verify the domain before continuing."
       }
     }
   }

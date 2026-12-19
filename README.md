@@ -4,9 +4,9 @@ Connect one EdgeOrigin website to Codex. Review posts, inspect pages and media, 
 
 [Setup guide](https://edgeorigin.app/docs/api-overview) · [Watch the demo](https://drive.google.com/file/d/1evfHIIbbMuGi3XxLsdBPBC-xkqa1gDqf/view?usp=drive_link) · [Manage access](https://edgeorigin.app/oauth/agents/connections)
 
-## Windows quick start · 1.1.0
+## Windows quick start · 1.2.0
 
-Extract the local ZIP into a permanent folder. With Node.js 18+ and Codex CLI installed, open **EdgeOrigin.cmd**. On a new profile type **INSTALL** when prompted. For an existing connection the menu uses that profile directly. It does not overwrite another marketplace or upgrade a hosted directory installation.
+Extract the GitHub source archive to a permanent folder. Keep its hidden .agents folder. The directory submission ZIP is for the publisher only. With Node.js 18+ and Codex CLI installed, open **EdgeOrigin.cmd**. On a new profile type **INSTALL** when prompted. For an existing connection the menu uses that profile directly. It does not overwrite another marketplace or upgrade a hosted directory installation.
 
 ## Install from GitHub
 
@@ -35,7 +35,7 @@ For private drafts, use this login command instead and choose **Read and create 
 codex mcp login edgeorigin --scopes read,draft --oauth-client-registration dcr
 ```
 
-Select your website on **edgeorigin.app** even if it uses a custom domain. Available options depend on your role and site policy. Read access can include unpublished content. Publishing and full site control grant additional capabilities, including potentially destructive changes. Never share passwords, tokens or callback URLs in chat.
+Select your website on **edgeorigin.app** even if it uses a custom domain. Available options depend on your role and site policy. Read access can include unpublished content. Use Read or Draft for this plugin. Cancel any request for publishing or full control. Never share passwords, tokens or callback URLs in chat.
 
 ## Check your installation
 
@@ -53,15 +53,32 @@ Check the domain before requesting a write. With Draft access, the next prompt c
 
 > Check whether the slug welcome-note is available. If it is, create a private draft titled Welcome Note with a short introduction. Retrieve it and confirm its ID and status. Do not publish.
 
-## Switch websites or change permissions
+## Check or switch websites
 
-For a local Codex profile with the EdgeOrigin plugin installed, close active site tasks. With Node.js 18+ and a recent Codex CLI on PATH, double-click **EdgeOrigin.cmd** in this extracted folder on Windows, or run `node tools/connection.cjs` from the folder.
+First stop any ongoing edits. From a chat with EdgeOrigin available, ask “Which website is connected? Show the domain, access and management link. Make no changes.” A successful `site_get_context` response identifies the site. A green check can appear while the tool is unavailable.
 
-1. Choose **1** for read only or **2** for drafts. In the EdgeOrigin browser window check the signed-in account, select the domain and permission, then approve. If the domain is missing, check your membership and role.
-2. Start a fresh chat in the same local profile. Ask “Use EdgeOrigin to show the connected domain without changing anything.” Stop if it differs. If login was cancelled, check the current site again. If Codex retained the prior login, use **3** to log out locally and repeat login.
-3. **4** opens [Agent Connections](https://edgeorigin.app/oauth/agents/connections). Local login or logout may leave earlier grants there. Revoke only a grant you can identify. Leave reviewer connections alone.
+### In a browser
 
-This helper controls the local CLI profile. A Desktop session must share that profile to see the change. A hosted directory connection has separate credentials. Use the host's authorization flow if offered. If it is missing, keep the grant intact and use a separate local profile. Do not delete the plugin or replace an in-review submission to switch sites.
+1. Open the returned link, sign in on EdgeOrigin and match the connection reference, app and callback. Leave any unrelated or reviewer connection alone.
+2. With the 1.2 connector active, select one of your other eligible sites or reduce access. Choose **Review change**. Check the domain and permission before **Approve change**. All chats sharing this connection will use the new site after refresh. The old access token stops working immediately.
+3. Start a new chat with EdgeOrigin and verify the domain and reference before asking for new work. If your app cannot refresh, sign in through that app again. Increased access needs fresh authorization.
+4. To end access, use **Revoke access** on the matching record in [Agent Connections](https://edgeorigin.app/oauth/agents/connections). This disconnects every chat sharing that grant. Other authorizations stay intact.
+
+If your chat cannot call the server, supplying a website address will not authorize it. Check that EdgeOrigin is enabled for that chat and sign in if offered. Do not replace an in-review submission or remove the plugin to change sites.
+
+### With a local CLI profile
+
+Open **EdgeOrigin.cmd** on Windows, or run `node tools/connection.cjs` from this checkout. Use a recent Codex CLI and Node.js 18 or later.
+
+| Menu | Action |
+| --- | --- |
+| 1 | Sign in with read access and choose a website. |
+| 2 | Sign in with read and private draft access. |
+| 3 | Sign out of this local profile after confirmation. Server access can remain active. |
+| 4 | Open Agent Connections on Windows or print its address. |
+| 5 | Read the connected domain and permissions without starting a model turn. |
+
+You can also run `node tools/connection.cjs --status`. The helper checks the registered endpoint first. It uses the local Codex app-server to call the context tool. If an earlier connector returns just a domain, check permissions on EdgeOrigin. A hosted plugin can use a separate connection from the CLI.
 
 ## Troubleshooting
 
@@ -69,6 +86,12 @@ This helper controls the local CLI profile. A Desktop session must share that pr
 - **Unknown command or flag?** Update Codex CLI and check `codex plugin --help` and `codex mcp login --help`.
 - **Wrong website or account?** Stop active tasks, sign in to the correct EdgeOrigin account in your browser and repeat login. Check site membership if your domain is missing.
 - **Need help?** [Contact EdgeOrigin](https://edgeorigin.app/contact) with the Codex version and a redacted error message.
+
+## Maintainer checks
+
+Run `node --test tools/connection.test.cjs` and `python3 -B tools/check_cli.py` in the repository root. The second check installs into a temporary profile and verifies MCP discovery without signing in.
+
+To build the publisher upload, run `python3 -B tools/build_plugin.py --out-dir dist`. The four-file directory ZIP adds OpenAI's OAuth settings. The local marketplace uses a transport-only MCP declaration and OAuth discovery. Keep those formats separate. Uploading to the directory and updating a private plugin are separate actions.
 
 ## Uninstall only
 

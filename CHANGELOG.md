@@ -1,5 +1,12 @@
 # EdgeOrigin for Codex
 
+## 1.2.0
+
+- Verify the connected domain through the real context tool. The Windows helper adds option 5 and a read-only status command.
+- Match a connection in the signed-in browser, approve a website change, then verify the new site and permissions after refresh. This requires connector version 1.2.
+- Stop if access is unavailable, a website differs or a connection reference is stale. Keep the plugin limited to reading and private post drafts.
+- Build the single-plugin directory archive from the same source while keeping explicit OpenAI OAuth settings out of the local CLI transport.
+
 ## 1.1.0
 
 - Open EdgeOrigin.cmd on Windows to connect, switch the local site, change permissions, log out or open server grants. Other systems can run `node tools/connection.cjs`.

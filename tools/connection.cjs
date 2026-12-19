@@ -1,4 +1,6 @@
 'use strict';
+const { version } = require('../plugins/edgeorigin/plugin.json');
+const { checkSite } = require('./status.cjs');
 const { spawnSync } = require('node:child_process');
 const readline = require('node:readline/promises');
 const endpoint = 'https://edgeorigin.app/mcp/agents';
@@ -31,9 +33,14 @@ function apply(choice, exec = run) {
   if (!['1','2'].includes(choice)) throw Error('No action selected.');
   // Do not log out first. Let the browser authorize the new grant.
   exec(['mcp','login','edgeorigin','--scopes',choice === '1' ? 'read' : 'read,draft','--oauth-client-registration','dcr']);
-  return 'Login finished. Start a fresh Codex chat and ask: Which EdgeOrigin domain is connected? Make no changes. Verify the answer before editing.';
+  return 'Login finished. Checking the website now. Compare the domain with your selection before editing.';
 }
 async function main() {
+  if (process.argv[2] === '--status') {
+    inspect(run);
+    console.log(await checkSite());
+    return;
+  }
   const servers = JSON.parse(run(['mcp','list','--json'],true));
   if (!servers.some(s => s.name === 'edgeorigin')) {
     const markets = JSON.parse(run(['plugin','marketplace','list','--json'],true)).marketplaces;
@@ -43,7 +50,7 @@ async function main() {
       throw Error('EdgeOrigin is registered from another location. Check that marketplace first. No changes made.');
     const prompt = readline.createInterface({input:process.stdin,output:process.stdout});
     let answer;
-    try { answer = await prompt.question('Install EdgeOrigin 1.1.0 in this local Codex profile? Type INSTALL to continue: '); }
+    try { answer = await prompt.question('Install EdgeOrigin ' + version + ' in this local Codex profile? Type INSTALL to continue: '); }
     finally { prompt.close(); }
     if (answer !== 'INSTALL') return;
     process.chdir(root);
@@ -51,11 +58,15 @@ async function main() {
     run(['plugin','add','edgeorigin@edgeorigin-marketplace']);
   }
   inspect(run);
-  console.log('EdgeOrigin 1.1.0 | Local Codex profile only\nStop active site tasks before switching. Select the site in your browser.\n1  Connect or switch to read only\n2  Connect or switch to read and create drafts\n3  Disconnect locally\n4  Manage server grants\nEnter  Cancel');
+  console.log('EdgeOrigin ' + version + ' | Local Codex profile only\nStop active site tasks before switching. Select the site in your browser.\n1  Connect or switch to read only\n2  Connect or switch to read and create drafts\n3  Disconnect locally\n4  Manage server grants\n5  Check the connected website and access (read only)\nEnter  Cancel');
   const ui = readline.createInterface({input:process.stdin,output:process.stdout});
   let choice;
   try {
     choice = (await ui.question('Choose an option: ')).trim();
+    if (choice === '5') {
+      console.log(await checkSite());
+      return;
+    }
     if (choice === '4') {
       console.log(manage);
       if (process.platform === 'win32') spawnSync('explorer.exe',[manage]);
@@ -65,6 +76,10 @@ async function main() {
     if (choice === '3' && await ui.question('Type LOGOUT to disconnect edgeorigin in this profile: ') !== 'LOGOUT') return;
   } finally { ui.close(); }
   console.log(apply(choice));
+  if (choice !== '3') {
+    inspect(run);
+    console.log(await checkSite());
+  }
 }
 module.exports = { apply };
 if (require.main === module) main().catch(e => {console.error(e instanceof SyntaxError ? 'Cannot read Codex configuration.' : e.message);process.exitCode=1;});

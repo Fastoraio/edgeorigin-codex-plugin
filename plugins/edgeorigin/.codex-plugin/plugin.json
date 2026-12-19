@@ -1,9 +1,9 @@
 {
   "name": "edgeorigin",
-  "version": "1.1.0",
-  "description": "Manage an authorized EdgeOrigin website with scoped access.",
+  "version": "1.2.0",
+  "description": "Check the connected EdgeOrigin website, review content and create private drafts with permission.",
   "author": {
-    "name": "EdgeOrigin"
+    "name": "Muhammad Zubair"
   },
   "skills": "./skills/",
   "mcpServers": {
@@ -14,16 +14,18 @@
   },
   "interface": {
     "displayName": "EdgeOrigin",
-    "shortDescription": "Manage your EdgeOrigin site",
-    "developerName": "EdgeOrigin",
+    "shortDescription": "Review your site and draft",
     "category": "Productivity",
     "defaultPrompt": [
-      "Show my connected EdgeOrigin domain and permissions without making changes."
+      "Which EdgeOrigin site am I connected to and what can I do? Make no changes."
     ],
     "logo": "./assets/icon.png",
     "composerIcon": "./assets/icon.png",
-    "websiteURL": "https://edgeorigin.app/docs/api-overview",
-    "privacyPolicyURL": "https://edgeorigin.app/privacy",
-    "termsOfServiceURL": "https://edgeorigin.app/terms"
+    "websiteURL": "https://edgeorigin.app/features#mcp-engine",
+    "supportURL": "https://edgeorigin.app/contact",
+    "termsOfServiceURL": "https://edgeorigin.app/terms",
+    "longDescription": "Connect one EdgeOrigin website at a time. Check the domain and your access before reviewing pages, posts and media. Ask for SEO suggestions or save a new private draft with draft access. Read access can include unpublished content. This plugin cannot publish or delete content. Use Agent Connections on EdgeOrigin to review access and confirm a website change. After a switch, refresh the connection or sign in again and check the new domain before continuing. The plugin is free for EdgeOrigin users. A custom domain requires a paid website plan.",
+    "developerName": "Muhammad Zubair",
+    "privacyPolicyURL": "https://edgeorigin.app/privacy"
   }
 }
