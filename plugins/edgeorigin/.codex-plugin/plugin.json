@@ -19,7 +19,7 @@
     "websiteURL": "https://edgeorigin.app/features#mcp-engine",
     "supportURL": "https://edgeorigin.app/contact",
     "termsOfServiceURL": "https://edgeorigin.app/terms",
-    "longDescription": "Connect one EdgeOrigin website at a time using OAuth 2.0 (PKCE) with least-privilege scopes: Read, Draft, Edit & Publish Content, or Full Site Control. Check your connected domain and permissions before reviewing or updating posts, pages, media, SEO metadata, categories, tags, menus, themes, plugins, or site settings. Switch websites safely through Agent Connections on edgeorigin.app with explicit browser approval, then verify the new domain before continuing. Live edits, publishing, deletions, and configuration changes always require your confirmation. The plugin is free for EdgeOrigin users; custom-domain website plans are managed separately on edgeorigin.app.",
+    "longDescription": "Connect one EdgeOrigin website at a time using OAuth 2.0 (PKCE) with least-privilege scopes: Read, Draft, Edit & Publish Content, or Full Site Control. Check your connected domain and permissions before reviewing or updating posts, pages, media, SEO metadata, categories, tags, menus, themes, plugins, or site settings. Switch websites safely through Agent Connections on edgeorigin.app with explicit browser approval, then verify the new domain before continuing. Live edits, publishing, deletions, and configuration changes always require your confirmation.",
     "developerName": "Muhammad Zubair",
     "privacyPolicyURL": "https://edgeorigin.app/privacy"
   }
