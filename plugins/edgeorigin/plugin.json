@@ -1,6 +1,6 @@
 {
   "name": "edgeorigin",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Connect an EdgeOrigin website to review, edit and publish content, manage SEO, media, themes and plugins, and switch sites with OAuth consent.",
   "author": {
     "name": "Muhammad Zubair"
@@ -83,7 +83,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Added full EdgeOrigin MCP scope support (Read, Draft, Edit & Publish Content, and Full Site Control) plus browser-approved site switching across all permission tiers."
+        "release_notes": "Added guidance for the short-lived, single-use signed binary media upload flow (media_start_upload -> HTTP PUT -> media_complete_upload) to prevent inline base64 corruption on JPEG/PNG/WebP/GIF/PDF uploads and replacements."
       }
     }
   }

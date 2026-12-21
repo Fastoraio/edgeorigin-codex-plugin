@@ -1,5 +1,9 @@
 # EdgeOrigin for Codex
 
+## 1.3.1
+
+- Updated the `manage-edgeorigin` skill to prefer the short-lived, single-use signed binary upload flow (`media_start_upload` → HTTP `PUT` → `media_complete_upload`) for local JPEG, PNG, WebP, GIF, and PDF uploads and in-place replacements (`replaceMediaId`), avoiding inline `contentBase64` byte-skip corruption.
+
 ## 1.3.0
 
 - Unlocked full EdgeOrigin MCP capabilities across all four OAuth scope tiers (`read`, `draft`, `publish`, `full_site_control`), including editing/publishing posts and pages, media management, SEO updates, and full site administration (themes, plugins, menus, widgets, settings, and revisions) for authorized admins.
